@@ -7,7 +7,7 @@ const router = Router();
 router.use(requireAuth);
 
 const logSchema = z.object({
-  childName: z.string().min(1),
+  childId: z.string().min(1),
   behavior: z.string().min(1),
   antecedent: z.string().optional(),
   consequence: z.string().optional(),
@@ -18,10 +18,14 @@ const logSchema = z.object({
 });
 
 router.get("/", async (req: AuthedRequest, res) => {
+  const childId = typeof req.query.childId === "string" ? req.query.childId : undefined;
   const logs = await prisma.progressLog.findMany({
-    where: { userId: req.userId },
+    where: { userId: req.userId, ...(childId ? { childId } : {}) },
     orderBy: { loggedAt: "desc" },
-    include: { routine: { select: { title: true, slug: true } } },
+    include: {
+      routine: { select: { title: true, slug: true } },
+      child: { select: { id: true, name: true } },
+    },
   });
   res.json(logs);
 });
@@ -32,10 +36,16 @@ router.post("/", async (req: AuthedRequest, res) => {
     return res.status(400).json({ error: parsed.error.issues[0].message });
   }
   const data = parsed.data;
+
+  const child = await prisma.child.findUnique({ where: { id: data.childId } });
+  if (!child || child.userId !== req.userId) {
+    return res.status(404).json({ error: "Child not found" });
+  }
+
   const log = await prisma.progressLog.create({
     data: {
       userId: req.userId!,
-      childName: data.childName,
+      childId: data.childId,
       behavior: data.behavior,
       antecedent: data.antecedent,
       consequence: data.consequence,
@@ -43,6 +53,10 @@ router.post("/", async (req: AuthedRequest, res) => {
       notes: data.notes,
       routineId: data.routineId,
       ...(data.loggedAt ? { loggedAt: new Date(data.loggedAt) } : {}),
+    },
+    include: {
+      routine: { select: { title: true, slug: true } },
+      child: { select: { id: true, name: true } },
     },
   });
   res.status(201).json(log);

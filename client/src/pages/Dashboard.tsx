@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { api, Reminder } from "../api";
+import { api, Child, Reminder } from "../api";
 
 function formatUpcoming(dateStr: string) {
   const date = new Date(dateStr);
@@ -17,9 +17,11 @@ function formatUpcoming(dateStr: string) {
 export default function Dashboard() {
   const { user } = useAuth();
   const [reminders, setReminders] = useState<Reminder[]>([]);
+  const [children, setChildren] = useState<Child[] | null>(null);
 
   useEffect(() => {
     api.listReminders().then(setReminders).catch(() => setReminders([]));
+    api.listChildren().then(setChildren).catch(() => setChildren([]));
   }, []);
 
   const upcoming = reminders
@@ -35,6 +37,20 @@ export default function Dashboard() {
           Practical ABA techniques you can use at home, one step at a time.
         </p>
       </div>
+
+      {children && children.length === 0 && (
+        <div className="bg-brand-100 rounded-lg p-4 flex items-center justify-between gap-4 flex-wrap">
+          <p className="text-sm text-brand-800">
+            Add your child's profile to start tracking progress and reminders for them.
+          </p>
+          <Link
+            to="/children"
+            className="bg-brand-600 text-white rounded-md px-4 py-2 text-sm whitespace-nowrap"
+          >
+            Add a child
+          </Link>
+        </div>
+      )}
 
       <div className="grid sm:grid-cols-3 gap-4">
         <Link

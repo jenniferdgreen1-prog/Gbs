@@ -33,6 +33,13 @@ export interface User {
   name: string;
 }
 
+export interface Child {
+  id: string;
+  name: string;
+  notes: string | null;
+  createdAt: string;
+}
+
 export interface RoutineSummary {
   id: string;
   slug: string;
@@ -55,7 +62,8 @@ export interface RoutineDetail extends RoutineSummary {
 
 export interface ProgressLog {
   id: string;
-  childName: string;
+  childId: string;
+  child: { id: string; name: string } | null;
   behavior: string;
   antecedent: string | null;
   consequence: string | null;
@@ -76,6 +84,7 @@ export interface Reminder {
   isActive: boolean;
   lastCompletedAt: string | null;
   routine: { title: string; slug: string } | null;
+  child: { id: string; name: string } | null;
 }
 
 export const api = {
@@ -91,8 +100,15 @@ export const api = {
     }),
   listRoutines: () => request<RoutineSummary[]>("/routines"),
   getRoutine: (slug: string) => request<RoutineDetail>(`/routines/${slug}`),
-  listProgress: () => request<ProgressLog[]>("/progress"),
-  createProgress: (data: Partial<ProgressLog> & { childName: string; behavior: string }) =>
+  listChildren: () => request<Child[]>("/children"),
+  createChild: (data: { name: string; notes?: string }) =>
+    request<Child>("/children", { method: "POST", body: JSON.stringify(data) }),
+  updateChild: (id: string, data: { name?: string; notes?: string }) =>
+    request<Child>(`/children/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
+  deleteChild: (id: string) => request<void>(`/children/${id}`, { method: "DELETE" }),
+  listProgress: (childId?: string) =>
+    request<ProgressLog[]>(`/progress${childId ? `?childId=${childId}` : ""}`),
+  createProgress: (data: Partial<ProgressLog> & { childId: string; behavior: string }) =>
     request<ProgressLog>("/progress", { method: "POST", body: JSON.stringify(data) }),
   deleteProgress: (id: string) => request<void>(`/progress/${id}`, { method: "DELETE" }),
   listReminders: () => request<Reminder[]>("/reminders"),
@@ -100,6 +116,7 @@ export const api = {
     title: string;
     notes?: string;
     routineId?: string;
+    childId?: string;
     scheduleType: string;
     scheduledAt: string;
   }) => request<Reminder>("/reminders", { method: "POST", body: JSON.stringify(data) }),

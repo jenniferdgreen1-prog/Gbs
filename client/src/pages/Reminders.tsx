@@ -1,6 +1,6 @@
 import { FormEvent, useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
-import { api, Reminder } from "../api";
+import { api, Child, Reminder } from "../api";
 
 interface LocationState {
   routineId?: string;
@@ -18,9 +18,11 @@ export default function Reminders() {
   const state = (location.state as LocationState) || {};
 
   const [reminders, setReminders] = useState<Reminder[]>([]);
+  const [children, setChildren] = useState<Child[]>([]);
   const [loading, setLoading] = useState(true);
   const [title, setTitle] = useState(state.routineTitle ? `Practice: ${state.routineTitle}` : "");
   const [notes, setNotes] = useState("");
+  const [childId, setChildId] = useState<string>("");
   const [scheduleType, setScheduleType] = useState("once");
   const [scheduledAt, setScheduledAt] = useState(() => {
     const soon = new Date(Date.now() + 60 * 60 * 1000);
@@ -36,7 +38,10 @@ export default function Reminders() {
       .finally(() => setLoading(false));
   }
 
-  useEffect(loadReminders, []);
+  useEffect(() => {
+    api.listChildren().then(setChildren);
+    loadReminders();
+  }, []);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -46,6 +51,7 @@ export default function Reminders() {
         title,
         notes: notes || undefined,
         routineId: state.routineId,
+        childId: childId || undefined,
         scheduleType,
         scheduledAt: new Date(scheduledAt).toISOString(),
       });
@@ -92,6 +98,23 @@ export default function Reminders() {
             className="w-full border border-brand-200 rounded-md px-3 py-2"
           />
         </div>
+        {children.length > 0 && (
+          <div>
+            <label className="block text-sm font-medium mb-1">Child (optional)</label>
+            <select
+              value={childId}
+              onChange={(e) => setChildId(e.target.value)}
+              className="w-full border border-brand-200 rounded-md px-3 py-2"
+            >
+              <option value="">General reminder</option>
+              {children.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
         <div className="grid sm:grid-cols-2 gap-3">
           <div>
             <label className="block text-sm font-medium mb-1">When</label>
@@ -152,6 +175,7 @@ export default function Reminders() {
                     <div className="font-medium">{r.title}</div>
                     <div className="text-brand-500">
                       {new Date(r.scheduledAt).toLocaleString()} · {r.scheduleType}
+                      {r.child && ` · ${r.child.name}`}
                       {r.routine && ` · ${r.routine.title}`}
                     </div>
                     {r.notes && <div className="text-brand-600 mt-1">{r.notes}</div>}

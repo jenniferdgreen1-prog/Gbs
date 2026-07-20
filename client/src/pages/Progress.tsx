@@ -1,6 +1,6 @@
 import { FormEvent, useEffect, useMemo, useState } from "react";
-import { useLocation } from "react-router-dom";
-import { api, ProgressLog } from "../api";
+import { Link, useLocation } from "react-router-dom";
+import { api, Child, ProgressLog } from "../api";
 
 interface LocationState {
   routineId?: string;
@@ -57,9 +57,12 @@ export default function Progress() {
   const location = useLocation();
   const state = (location.state as LocationState) || {};
 
+  const [children, setChildren] = useState<Child[]>([]);
   const [logs, setLogs] = useState<ProgressLog[]>([]);
   const [loading, setLoading] = useState(true);
-  const [childName, setChildName] = useState("");
+  const [filterChildId, setFilterChildId] = useState<string>("all");
+
+  const [childId, setChildId] = useState("");
   const [behavior, setBehavior] = useState("");
   const [antecedent, setAntecedent] = useState("");
   const [consequence, setConsequence] = useState("");
@@ -75,14 +78,20 @@ export default function Progress() {
       .finally(() => setLoading(false));
   }
 
-  useEffect(loadLogs, []);
+  useEffect(() => {
+    api.listChildren().then((list) => {
+      setChildren(list);
+      if (list.length > 0) setChildId(list[0].id);
+    });
+    loadLogs();
+  }, []);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
     try {
       await api.createProgress({
-        childName,
+        childId,
         behavior,
         antecedent: antecedent || undefined,
         consequence: consequence || undefined,
@@ -105,10 +114,32 @@ export default function Progress() {
     setLogs((prev) => prev.filter((l) => l.id !== id));
   }
 
-  const recentFirst = useMemo(
-    () => logs.slice().sort((a, b) => new Date(b.loggedAt).getTime() - new Date(a.loggedAt).getTime()),
-    [logs]
+  const filteredLogs = useMemo(
+    () => (filterChildId === "all" ? logs : logs.filter((l) => l.childId === filterChildId)),
+    [logs, filterChildId]
   );
+
+  const recentFirst = useMemo(
+    () =>
+      filteredLogs
+        .slice()
+        .sort((a, b) => new Date(b.loggedAt).getTime() - new Date(a.loggedAt).getTime()),
+    [filteredLogs]
+  );
+
+  if (!loading && children.length === 0) {
+    return (
+      <div className="max-w-2xl mx-auto px-4 py-8">
+        <h1 className="text-2xl font-semibold text-brand-800 mb-2">Progress Tracker</h1>
+        <p className="text-brand-600 mb-4">
+          Add a child profile first so logs can be tracked per child.
+        </p>
+        <Link to="/children" className="bg-brand-600 text-white rounded-md px-4 py-2 inline-block">
+          Add a child
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-8 space-y-8">
@@ -127,13 +158,19 @@ export default function Progress() {
       <form onSubmit={handleSubmit} className="bg-white rounded-lg border border-brand-100 p-5 space-y-3">
         <div className="grid sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-sm font-medium mb-1">Child's name</label>
-            <input
+            <label className="block text-sm font-medium mb-1">Child</label>
+            <select
               required
-              value={childName}
-              onChange={(e) => setChildName(e.target.value)}
+              value={childId}
+              onChange={(e) => setChildId(e.target.value)}
               className="w-full border border-brand-200 rounded-md px-3 py-2"
-            />
+            >
+              {children.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
           </div>
           <div>
             <label className="block text-sm font-medium mb-1">How did it go? (1-5)</label>
@@ -193,11 +230,27 @@ export default function Progress() {
 
       <div className="bg-white rounded-lg border border-brand-100 p-5">
         <h2 className="font-semibold text-brand-700 mb-2">Rating trend (last 14 entries)</h2>
-        <RatingTrendChart logs={logs} />
+        <RatingTrendChart logs={filteredLogs} />
       </div>
 
       <div>
-        <h2 className="font-semibold text-brand-700 mb-3">Recent entries</h2>
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="font-semibold text-brand-700">Recent entries</h2>
+          {children.length > 1 && (
+            <select
+              value={filterChildId}
+              onChange={(e) => setFilterChildId(e.target.value)}
+              className="border border-brand-200 rounded-md px-2 py-1 text-sm"
+            >
+              <option value="all">All children</option>
+              {children.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
         {loading && <p className="text-brand-500">Loading…</p>}
         {!loading && recentFirst.length === 0 && (
           <p className="text-brand-500 text-sm">No entries yet — log your first one above.</p>
@@ -207,7 +260,7 @@ export default function Progress() {
             <li key={log.id} className="bg-white rounded-lg border border-brand-100 p-3 text-sm">
               <div className="flex justify-between">
                 <span className="font-medium">
-                  {log.childName} — {log.behavior}
+                  {log.child?.name ?? "Unknown child"} — {log.behavior}
                 </span>
                 <button
                   onClick={() => handleDelete(log.id)}

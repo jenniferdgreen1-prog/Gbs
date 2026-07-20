@@ -13,6 +13,18 @@ model User {
   passwordHash String
   name         String
   createdAt    DateTime  @default(now())
+  children     Child[]
+  progressLogs ProgressLog[]
+  reminders    Reminder[]
+}
+
+model Child {
+  id           String        @id @default(uuid())
+  userId       String
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name         String
+  notes        String?
+  createdAt    DateTime      @default(now())
   progressLogs ProgressLog[]
   reminders    Reminder[]
 }
@@ -45,7 +57,8 @@ model ProgressLog {
   user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   routineId   String?
   routine     Routine?  @relation(fields: [routineId], references: [id])
-  childName   String
+  childId     String
+  child       Child     @relation(fields: [childId], references: [id], onDelete: Cascade)
   behavior    String
   antecedent  String?
   consequence String?
@@ -60,6 +73,8 @@ model Reminder {
   user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   routineId      String?
   routine        Routine?  @relation(fields: [routineId], references: [id])
+  childId        String?
+  child          Child?    @relation(fields: [childId], references: [id], onDelete: Cascade)
   title          String
   notes          String?
   scheduleType   String    @default("once")

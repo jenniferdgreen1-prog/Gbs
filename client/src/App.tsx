@@ -4,6 +4,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
+import Children from "./pages/Children";
 import Routines from "./pages/Routines";
 import RoutineDetail from "./pages/RoutineDetail";
 import Progress from "./pages/Progress";
@@ -21,6 +22,14 @@ export default function App() {
           element={
             <ProtectedRoute>
               <Dashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/children"
+          element={
+            <ProtectedRoute>
+              <Children />
             </ProtectedRoute>
           }
         />

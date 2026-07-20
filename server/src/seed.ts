@@ -231,6 +231,150 @@ const routines: RoutineSeed[] = [
       },
     ],
   },
+  {
+    slug: "token-economy",
+    title: "Token Economy / Reward Charts",
+    category: "Building Skills",
+    summary:
+      "Use tokens (stickers, points, chips) your child earns for target behaviors and later trades in for a bigger reward, to bridge the gap between effort and payoff.",
+    whenToUse:
+      "Use when a single immediate reward isn't practical for every instance, or when you want to build up motivation toward a bigger, more meaningful reward over a day or week.",
+    steps: [
+      {
+        title: "Pick 1-3 target behaviors and a token",
+        instruction:
+          "Choose specific, observable behaviors ('brushed teeth without reminders', 'used a calm voice'). Pick a simple token your child can physically collect: stickers, poker chips, or checkmarks on a chart.",
+      },
+      {
+        title: "Set the exchange rate up front",
+        instruction:
+          "Decide how many tokens earn the reward, and make it achievable early on (e.g. 3 tokens for a small treat) so your child experiences success quickly and understands the system.",
+      },
+      {
+        title: "Deliver tokens immediately and pair with praise",
+        instruction:
+          "The moment the target behavior happens, hand over the token right away with specific praise: 'You asked nicely — here's your token.'",
+      },
+      {
+        title: "Let your child cash in tokens",
+        instruction:
+          "Once they've earned enough, follow through on the trade-in right away the first few times. Keep the reward menu visible so your child can see what they're working toward.",
+      },
+      {
+        title: "Increase the requirement gradually",
+        instruction:
+          "As the behavior becomes reliable, raise the number of tokens needed or stretch the exchange to end-of-day rather than immediate, building patience and sustained effort over time.",
+      },
+    ],
+  },
+  {
+    slug: "functional-communication-training",
+    title: "Functional Communication Training",
+    category: "Teaching New Skills",
+    summary:
+      "Teach a simple, appropriate way for your child to ask for what they want or need, to replace a challenging behavior that serves the same purpose.",
+    whenToUse:
+      "Use when a behavior (crying, grabbing, hitting) seems to be your child's way of communicating a want or need — for a break, attention, an item, or help — and they don't yet have a better way to ask.",
+    steps: [
+      {
+        title: "Identify what the behavior is asking for",
+        instruction:
+          "Watch for the pattern: does the behavior usually get your child a break from a task, your attention, access to an item, or help? This is the 'function' you'll replace with communication.",
+      },
+      {
+        title: "Choose a simple replacement request",
+        instruction:
+          "Pick something your child can realistically do right now: a word, a sign, handing you a picture card, or pointing. Keep it as simple as their current skill level allows.",
+      },
+      {
+        title: "Teach and prompt the new request",
+        instruction:
+          "In a calm moment (not mid-meltdown), prompt your child to use the new request in the situation where they'd normally use the old behavior, then immediately give them what they asked for.",
+      },
+      {
+        title: "Respond fast and favorably to the new request",
+        instruction:
+          "Especially at first, honor the appropriate request quickly and consistently so your child learns it works at least as well as the old behavior — often better.",
+      },
+      {
+        title: "Gently reduce reinforcement for the old behavior",
+        instruction:
+          "When the old behavior happens, avoid giving it what it used to get (if safely possible), and redirect: 'Use your words to ask for a break.' Over time the new request should take over.",
+      },
+    ],
+  },
+  {
+    slug: "natural-environment-teaching",
+    title: "Natural Environment Teaching",
+    category: "Teaching New Skills",
+    summary:
+      "Teach skills in the middle of everyday activities and play, using your child's own interest in the moment instead of a structured table-top session.",
+    whenToUse:
+      "Great for building language, social, and play skills throughout the day — snack time, bath time, playing with toys — especially for younger children or anyone who resists formal seated teaching.",
+    steps: [
+      {
+        title: "Follow your child's interest",
+        instruction:
+          "Notice what your child is already engaged with — a toy, a snack, a game — rather than redirecting them to a planned activity. Motivation is built in when you teach around what they already want.",
+      },
+      {
+        title: "Arrange a small, natural opportunity",
+        instruction:
+          "Put a desired item slightly out of reach, offer a small piece at a time, or pause a fun activity, creating a natural reason for your child to communicate or respond.",
+      },
+      {
+        title: "Prompt briefly in the moment",
+        instruction:
+          "Model or prompt the target skill right then — a word, a gesture, a full sentence — matched to what your child is capable of, without turning it into a drawn-out lesson.",
+      },
+      {
+        title: "Immediately deliver the natural reward",
+        instruction:
+          "Give access to the item or continue the activity right away when your child responds — the reward is naturally built into the activity itself, which is what makes this approach so motivating.",
+      },
+      {
+        title: "Repeat across different activities",
+        instruction:
+          "Look for the same kind of opportunity across different toys, routines, and times of day so the skill generalizes beyond just one specific situation.",
+      },
+    ],
+  },
+  {
+    slug: "independent-play-skills",
+    title: "Building Independent Play Skills",
+    category: "Building Skills",
+    summary:
+      "Gradually teach your child to engage with toys and activities on their own for longer stretches, building tolerance for playing without constant adult involvement.",
+    whenToUse:
+      "Use when your child relies heavily on an adult to stay engaged in play, or when you need short stretches of time for chores, work, or a sibling without constant redirection.",
+    steps: [
+      {
+        title: "Start with a highly preferred, easy activity",
+        instruction:
+          "Pick something your child already enjoys and can do without help, so independence is easy to achieve from the very first try.",
+      },
+      {
+        title: "Set a small, realistic time goal",
+        instruction:
+          "Start with a short stretch your child can already almost manage alone (even 30-60 seconds), rather than jumping straight to 10-15 minutes.",
+      },
+      {
+        title: "Step back gradually, not all at once",
+        instruction:
+          "Move a little further away or become a little less involved each time, rather than leaving the room outright on day one. A visual or auditory timer can help signal how long independent play should last.",
+      },
+      {
+        title: "Reinforce independent engagement",
+        instruction:
+          "Check in and praise specifically for the independent play once the time is up: 'You played with your blocks all by yourself!' Consider a small reward for reaching the goal.",
+      },
+      {
+        title: "Increase time and add more activity options",
+        instruction:
+          "Once one activity is reliable, extend the time slightly and introduce a small rotation of other independent-play options to prevent boredom with just one toy.",
+      },
+    ],
+  },
 ];
 
 async function main() {
