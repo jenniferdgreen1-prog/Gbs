@@ -1,0 +1,71 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(uuid())
+  email        String    @unique
+  passwordHash String
+  name         String
+  createdAt    DateTime  @default(now())
+  progressLogs ProgressLog[]
+  reminders    Reminder[]
+}
+
+model Routine {
+  id          String   @id @default(uuid())
+  slug        String   @unique
+  title       String
+  category    String
+  summary     String
+  whenToUse   String
+  order       Int      @default(0)
+  steps       RoutineStep[]
+  progressLogs ProgressLog[]
+  reminders   Reminder[]
+}
+
+model RoutineStep {
+  id          String  @id @default(uuid())
+  routineId   String
+  routine     Routine @relation(fields: [routineId], references: [id], onDelete: Cascade)
+  order       Int
+  title       String
+  instruction String
+}
+
+model ProgressLog {
+  id          String    @id @default(uuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  routineId   String?
+  routine     Routine?  @relation(fields: [routineId], references: [id])
+  childName   String
+  behavior    String
+  antecedent  String?
+  consequence String?
+  rating      Int?
+  notes       String?
+  loggedAt    DateTime  @default(now())
+}
+
+model Reminder {
+  id             String    @id @default(uuid())
+  userId         String
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  routineId      String?
+  routine        Routine?  @relation(fields: [routineId], references: [id])
+  title          String
+  notes          String?
+  scheduleType   String    @default("once")
+  scheduledAt    DateTime
+  daysOfWeek     String?
+  isActive       Boolean   @default(true)
+  lastCompletedAt DateTime?
+  createdAt      DateTime  @default(now())
+}
